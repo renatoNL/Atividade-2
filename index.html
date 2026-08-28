@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLASSIFIED // ENCLAVE</title>
+    <style>
+        /* TEMA CLARO (PADRÃO) */
+        :root {
+            --bg-base: #f4f4f5;
+            --bg-surface: #ffffff;
+            --bg-input: #ffffff;
+            --border-subtle: #d4d4d8;
+            --border-focus: #52525b;
+            --text-main: #09090b;
+            --text-muted: #71717a;
+            --accent-orange: #ea580c; /* Laranja secundário */
+            --error-text: #dc2626; /* Erros continuam vermelhos conforme UX exigida */
+            --error-bg: rgba(220, 38, 38, 0.08);
+            --success: #16a34a;
+            --warning: #d97706;
+            --row-hover: #fafafa;
+            
+            --font-sys: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+        }
+
+        /* TEMA ESCURO (ATIVADO VIA JS) */
+        [data-theme="dark"] {
+            --bg-base: #050505;
+            --bg-surface: #0e0e11;
+            --bg-input: #121214;
+            --border-subtle: #27272a;
+            --border-focus: #71717a;
+            --text-main: #f4f4f5;
+            --text-muted: #a1a1aa;
+            --accent-orange: #f97316; /* Laranja secundário */
+            --error-text: #ef4444; /* Erros continuam vermelhos conforme UX exigida */
+            --error-bg: rgba(239, 68, 68, 0.1);
+            --success: #22c55e;
+            --warning: #fbbf24;
+            --row-hover: rgba(255, 255, 255, 0.03);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-sys);
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* --- Theme Toggle Button --- */
+        .theme-toggle {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background-color: var(--bg-surface);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+            padding: 10px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--border-focus);
+        }
+
+        /* --- View Controllers --- */
+        .view-wrapper {
+            display: none;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        .view-wrapper.active {
+            display: flex;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Auth Interface --- */
+        #auth-wrapper {
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .auth-container {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-top: 3px solid var(--accent-orange);
+            border-radius: 4px;
+            padding: 48px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            position: relative;
+            transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        [data-theme="dark"] .auth-container {
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.8);
+        }
+
+        .auth-view {
+            display: none;
+        }
+
+        .auth-view.active {
+            display: block;
+        }
+
+        .header {
+            margin-bottom: 32px;
+            text-align: left;
+        }
+
+        .header h1 {
+            font-family: var(--font-mono);
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            color: var(--text-main);
+            text-transform: uppercase;
+        }
+
+        .header h1::before {
+            content: '■ ';
+            color: var(--accent-orange);
+        }
+
+        .header p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            font-family: var(--font-mono);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: var(--font-mono);
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 1px var(--border-focus);
+        }
+
+        input.input-error, select.input-error {
+            border-color: var(--error-text) !important;
+            background-color: var(--error-bg);
+            box-shadow: none;
+        }
+
+        .error-message {
+            color: var(--error-text);
+            font-size: 12px;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .input-error + .error-message,
+        .input-error ~ .error-message {
+            display: block;
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 11px;
+            background: none;
+            border: none;
+            text-transform: uppercase;
+            font-family: var(--font-mono);
+            padding: 4px;
+        }
+
+        .toggle-password:hover {
+            color: var(--text-main);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-top: 32px;
+            margin-bottom: 24px;
+        }
+
+        .checkbox-group input {
+            margin-top: 3px;
+            accent-color: var(--accent-orange);
+            cursor: pointer;
+            width: 16px;
+            height: 16px;
+        }
+
+        .checkbox-group label {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            cursor: pointer;
+        }
+
+        .link-termos {
+            color: var(--accent-orange);
+            text-decoration: underline;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .link-termos:hover {
+            color: var(--text-main);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--text-main);
+            color: var(--bg-surface);
+            border: 1px solid var(--text-main);
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: var(--font-mono);
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            opacity: 0.9;
+        }
+
+        .btn-submit:disabled {
+            background-color: var(--bg-base);
+            color: var(--text-muted);
+            border-color: var(--border-subtle);
+            cursor: not-allowed;
+        }
+
+        .link-toggle {
+            display: block;
+            text-align: center;
+            margin-top: 24px;
+            font-size: 12px;
+            color: var(--text-muted);
+            cursor: pointer;
+            background: none;
+            border: none;
+            width: 100%;
+            transition: color 0.2s;
+        }
+
+        .link-toggle:hover {
+            color: var(--text-main);
+        }
+
+        /* --- Dashboard Interface --- */
+        #dashboard-wrapper {
+            flex-direction: column;
+            background-color: var(--bg-base);
+        }
+
+        .dash-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+            height: 64px;
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .dash-logo {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            letter-spacing: 1px;
+        }
+
+        .dash-logo::before {
+            content: '■ ';
+            color: var(--accent-orange);
+        }
+
+        .dash-user-info {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            font-size: 12px;
+            font-family: var(--font-mono);
+        }
+
+        .clearance-badge {
+            color: var(--accent-orange);
+            border: 1px solid var(--accent-orange);
+            padding: 4px 8px;
+            border-radius: 2px;
+            font-size: 10px;
+            letter-spacing: 1px;
+            background-color: rgba(234, 88, 12, 0.05);
+        }
+
+        .btn-logout {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 12px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-family: var(--font-mono);
+        }
+
+        .btn-logout:hover {
+            color: var(--text-main);
+        }
+
+        .dash-body {
+            display: flex;
+            flex: 1;
+            position: relative;
+        }
+
+        .dash-sidebar {
+            width: 260px;
+            border-right: 1px solid var(--border-subtle);
+            padding: 24px 0;
+            background-color: var(--bg-surface);
+        }
+
+        .nav-item {
+            padding: 12px 40px;
+            font-size: 12px;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-family: var(--font-mono);
+            border-left: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: var(--text-main);
+            border-left-color: var(--accent-orange);
+            background-color: var(--row-hover);
+        }
+
+        .dash-content {
+            flex: 1;
+            padding: 48px;
+            overflow-y: auto;
+            background-color: var(--bg-base);
+        }
+
+        .content-header {
+            margin-bottom: 32px;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 16px;
+        }
+
+        .content-title {
+            font-size: 24px;
+            font-weight: 400;
+            color: var(--text-main);
+        }
+
+        .doc-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+        }
+
+        .doc-table th, .doc-table td {
+            padding: 16px 24px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .doc-table th {
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background-color: var(--bg-base);
+        }
+
+        .doc-table td {
+            color: var(--text-main);
+        }
+
+        .doc-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .doc-table tr:hover td {
+            background-color: var(--row-hover);
+        }
+
+        .tag {
+            padding: 4px 8px;
+            border-radius: 2px;
+            font-size: 10px;
+            font-weight: 600;
+            font-family: var(--font-mono);
+            letter-spacing: 0.5px;
+        }
+
+        .tag.ts { color: var(--accent-orange); border: 1px solid var(--accent-orange); background-color: rgba(234, 88, 12, 0.05); }
+        .tag.c { color: var(--warning); border: 1px solid var(--warning); background-color: rgba(217, 119, 6, 0.05); }
+        .tag.r { color: var(--success); border: 1px solid var(--success); background-color: rgba(22, 163, 74, 0.05); }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 12px;
+            font-family: var(--font-mono);
+            text-transform: uppercase;
+            transition: color 0.2s;
+        }
+
+        .action-btn:hover {
+            color: var(--text-main);
+            text-decoration: underline;
+        }
+        
+        .action-btn.disabled {
+            color: var(--border-subtle);
+            cursor: not-allowed;
+            text-decoration: none;
+        }
+
+        .mono-text {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BOTÃO DE TEMA -->
+    <button id="theme-toggle" class="theme-toggle">
+        <span class="theme-icon">◐</span> Modo Escuro
+    </button>
+
+    <!-- WRAPPER AUTENTICAÇÃO -->
+    <div id="auth-wrapper" class="view-wrapper active">
+        <div class="auth-container">
+            
+            <!-- TELA DE LOGIN -->
+            <div id="login-view" class="auth-view active">
+                <div class="header">
+                    <h1>Classified Central</h1>
+                    <p>Autenticação Obrigatória</p>
+                </div>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="login_email">Credencial (E-mail)</label>
+                        <input type="email" id="login_email" placeholder="operador@dominio.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login_senha">Chave de Acesso</label>
+                        <div class="password-container">
+                            <input type="password" id="login_senha" placeholder="••••••••" required>
+                            <button type="button" class="toggle-password" onclick="toggleVisibility('login_senha', this)">Exibir</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit" id="btn-login">Verificar Identidade</button>
+                </form>
+                <button class="link-toggle" onclick="switchAuthView('register-view')">Requerer Novo Credenciamento</button>
+            </div>
+
+            <!-- TELA DE REGISTRO -->
+            <div id="register-view" class="auth-view">
+                <div class="header">
+                    <h1>Novo Cadastro</h1>
+                    <p>Protocolo de Registro</p>
+                </div>
+                <form id="registerForm" novalidate>
+                    
+                    <div class="form-group">
+                        <label for="tipo_entidade">Classificação da Entidade *</label>
+                        <select id="tipo_entidade" required>
+                            <option value="" disabled selected>Selecione a jurisdição</option>
+                            <option value="produtora">Estúdio de Desenvolvimento</option>
+                            <option value="plataforma">Plataforma de Distribuição</option>
+                        </select>
+                        <div class="error-message">Selecione uma categoria válida para prosseguir.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cnpj">Identificação Nacional (CNPJ) *</label>
+                        <input type="text" id="cnpj" maxlength="18" placeholder="XX.XXX.XXX/XXXX-XX" required>
+                        <div class="error-message">Registro alfanumérico inválido ou incompleto.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="nome">Razão Social / Codinome *</label>
+                        <input type="text" id="nome" maxlength="255" placeholder="Designação legal" required>
+                        <div class="error-message">A designação é obrigatória (máx. 255 caracteres).</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">E-mail Corporativo *</label>
+                        <input type="email" id="email" placeholder="contato@empresa.com" required>
+                        <div class="error-message">Formato de endereço eletrônico não reconhecido.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="senha">Chave de Segurança *</label>
+                        <div class="password-container">
+                            <input type="password" id="senha" minlength="8" maxlength="64" placeholder="Mínimo de 8 caracteres" required>
+                            <button type="button" class="toggle-password" onclick="toggleVisibility('senha', this)">Exibir</button>
+                        </div>
+                        <div class="error-message">A chave deve conter entre 8 e 64 caracteres.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmar_senha">Confirmação de Chave *</label>
+                        <div class="password-container">
+                            <input type="password" id="confirmar_senha" onpaste="return false;" autocomplete="off" placeholder="Repita a chave de segurança" required>
+                        </div>
+                        <div class="error-message">As chaves inseridas divergem.</div>
+                    </div>
+
+                    <div class="checkbox-group form-group">
+                        <input type="checkbox" id="termos" required>
+                        <label for="termos">Declaro compreensão das diretrizes de sigilo e aceito os <a href="#" class="link-termos" onclick="event.preventDefault(); alert('Exibindo Termos de Uso do Sistema...');">termos de uso</a>. Reconheço que acessos não autorizados resultarão em sanções severas.</label>
+                    </div>
+                    <div class="error-message" id="error-termos" style="margin-top: -16px; margin-bottom: 24px;">
+                        Aceitação das diretrizes é mandatória.
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="btn-submit-register" disabled>Submeter Protocolo</button>
+                </form>
+                <button class="link-toggle" onclick="switchAuthView('login-view')">Retornar ao Login</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- WRAPPER DASHBOARD -->
+    <div id="dashboard-wrapper" class="view-wrapper">
+        <header class="dash-header">
+            <div class="dash-logo">CLASSIFIED // DATABASE</div>
+            <div class="dash-user-info">
+                <span>OP: ADMIN_GUEST</span>
+                <span class="clearance-badge">LEVEL 5</span>
+                <button class="btn-logout" onclick="logout()">Encerrar Sessão</button>
+            </div>
+        </header>
+        <div class="dash-body">
+            <aside class="dash-sidebar">
+                <div class="nav-item active">Repositório Criptografado</div>
+                <div class="nav-item">Contratos em Vigor</div>
+                <div class="nav-item">Registros de Transações</div>
+                <div class="nav-item">Auditoria do Sistema</div>
+            </aside>
+            <main class="dash-content">
+                <div class="content-header">
+                    <h2 class="content-title">Arquivos Restritos - Setor Alfa</h2>
+                </div>
+                <table class="doc-table">
+                    <thead>
+                        <tr>
+                            <th>ID de Registro</th>
+                            <th>Nomenclatura do Arquivo</th>
+                            <th>Nível de Sigilo</th>
+                            <th>Timestamp</th>
+                            <th>Ação Permitida</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="mono-text">#0X883A</td>
+                            <td>SourceCode_Project_Nova.zip</td>
+                            <td><span class="tag ts">TOP SECRET</span></td>
+                            <td class="mono-text">2026.08.28 09:14:00</td>
+                            <td><button class="action-btn">Descriptografar</button></td>
+                        </tr>
+                        <tr>
+                            <td class="mono-text">#0X884B</td>
+                            <td>NDA_Plataforma_X_Assinado.pdf</td>
+                            <td><span class="tag c">CONFIDENCIAL</span></td>
+                            <td class="mono-text">2026.08.27 16:45:12</td>
+                            <td><button class="action-btn">Visualizar</button></td>
+                        </tr>
+                        <tr>
+                            <td class="mono-text">#0X885C</td>
+                            <td>Specs_Engine_Render_v3.docx</td>
+                            <td><span class="tag r">RESTRITO</span></td>
+                            <td class="mono-text">2026.08.25 11:20:05</td>
+                            <td><button class="action-btn disabled">Acesso Bloqueado</button></td>
+                        </tr>
+                        <tr>
+                            <td class="mono-text">#0X886D</td>
+                            <td>Chaves_API_Producao.key</td>
+                            <td><span class="tag ts">TOP SECRET</span></td>
+                            <td class="mono-text">2026.08.24 14:00:00</td>
+                            <td><button class="action-btn">Extrair</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // --- Toggle de Tema ---
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        
+        themeToggleBtn.addEventListener('click', () => {
+            const body = document.body;
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                themeToggleBtn.innerHTML = '<span class="theme-icon">◐</span> Modo Escuro';
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                themeToggleBtn.innerHTML = '<span class="theme-icon">☀</span> Modo Claro';
+            }
+        });
+
+        // --- View Management ---
+        function setAppView(wrapperId) {
+            document.querySelectorAll('.view-wrapper').forEach(wrap => wrap.classList.remove('active'));
+            document.getElementById(wrapperId).classList.add('active');
+        }
+
+        function switchAuthView(viewId) {
+            document.querySelectorAll('.auth-view').forEach(view => view.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            
+            document.getElementById('loginForm').reset();
+            document.getElementById('registerForm').reset();
+            clearAllErrors();
+        }
+
+        function clearAllErrors() {
+            document.querySelectorAll('.input-error').forEach(input => input.classList.remove('input-error'));
+            document.getElementById('error-termos').style.display = 'none';
+            document.getElementById('btn-submit-register').disabled = true;
+        }
+
+        // --- Login Handling ---
+        const loginForm = document.getElementById('loginForm');
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login_email').value;
+            const senha = document.getElementById('login_senha').value;
+            
+            // Credenciais Master do Sistema
+            if (email === 'master@classified.com' && senha === 'admin123') {
+                loginForm.reset();
+                setAppView('dashboard-wrapper');
+            } else {
+                alert('FALHA NA AUTENTICAÇÃO: Credenciais inválidas ou revogadas.');
+            }
+        });
+
+        function logout() {
+            setAppView('auth-wrapper');
+            switchAuthView('login-view');
+        }
+
+        // --- Registration Handling ---
+        const registerForm = document.getElementById('registerForm');
+        const registerInputs = registerForm.querySelectorAll('input, select');
+        const btnSubmitRegister = document.getElementById('btn-submit-register');
+        const cnpjInput = document.getElementById('cnpj');
+        
+        function toggleVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = 'Ocultar';
+            } else {
+                input.type = 'password';
+                btn.textContent = 'Exibir';
+            }
+        }
+
+        // Máscara Alfanumérica CNPJ
+        cnpjInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+            if (value.length > 14) value = value.slice(0, 14);
+            value = value.replace(/^([\w]{2})([\w])/, '$1.$2');
+            value = value.replace(/^([\w]{2})\.([\w]{3})([\w])/, '$1.$2.$3');
+            value = value.replace(/\.([\w]{3})([\w])/, '.$1/$2');
+            value = value.replace(/([\w]{4})([\w])/, '$1-$2');
+            e.target.value = value;
+            validarCampoVisual(cnpjInput);
+            checkAllValidations();
+        });
+
+        function validarCNPJ(cnpj) {
+            cnpj = cnpj.replace(/[^\w]/g, '').toUpperCase();
+            if (cnpj.length !== 14) return false;
+            if (/^(\w)\1{13}$/.test(cnpj)) return false;
+
+            const calcDigit = (str, weights) => {
+                let sum = 0;
+                for (let i = 0; i < str.length; i++) {
+                    let val = str.charCodeAt(i) - 48;
+                    sum += val * weights[i];
+                }
+                let mod = sum % 11;
+                return mod < 2 ? 0 : 11 - mod;
+            };
+
+            const weights1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+            const weights2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+
+            const base = cnpj.substring(0, 12);
+            const d1 = calcDigit(base, weights1);
+            const d2 = calcDigit(base + d1.toString(), weights2);
+
+            return cnpj.endsWith(`${d1}${d2}`);
+        }
+
+        // Validação Visual Persistente
+        function validarCampoVisual(input) {
+            let isValid = input.checkValidity();
+            
+            if (input.id === 'cnpj') isValid = validarCNPJ(input.value);
+            if (input.id === 'confirmar_senha') isValid = (input.value === document.getElementById('senha').value && input.value !== "");
+
+            if (!isValid) {
+                input.classList.add('input-error');
+                if (input.id === 'termos') {
+                    document.getElementById('error-termos').style.display = 'block';
+                }
+            } else {
+                input.classList.remove('input-error');
+                if (input.id === 'termos') {
+                    document.getElementById('error-termos').style.display = 'none';
+                }
+            }
+        }
+
+        function checkAllValidations() {
+            let isFormValid = registerForm.checkValidity() && 
+                              validarCNPJ(cnpjInput.value) && 
+                              (document.getElementById('senha').value === document.getElementById('confirmar_senha').value);
+            
+            btnSubmitRegister.disabled = !isFormValid;
+        }
+
+        // Disparadores da validação visual
+        registerInputs.forEach(input => {
+            if (input.id !== 'cnpj') {
+                input.addEventListener('input', () => {
+                    if(input.classList.contains('input-error') || input.id === 'confirmar_senha') {
+                        validarCampoVisual(input);
+                    }
+                    checkAllValidations();
+                });
+            }
+            input.addEventListener('blur', () => {
+                validarCampoVisual(input);
+                checkAllValidations();
+            });
+            input.addEventListener('change', () => {
+                validarCampoVisual(input);
+                checkAllValidations();
+            });
+        });
+
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!btnSubmitRegister.disabled) {
+                alert("SUCESSO: Protocolo recebido e em análise de segurança.");
+                registerForm.reset();
+                clearAllErrors();
+                switchAuthView('login-view');
+            }
+        });
+    </script>
+</body>
+</html>
