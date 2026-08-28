@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CLASSIFIED // ENCLAVE</title>
     <style>
-        /* TEMA CLARO (PADRÃO) */
         :root {
             --bg-base: #f4f4f5;
             --bg-surface: #ffffff;
@@ -25,7 +24,6 @@
             --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
         }
 
-        /* TEMA ESCURO (ATIVADO VIA JS) */
         [data-theme="dark"] {
             --bg-base: #050505;
             --bg-surface: #0e0e11;
@@ -261,6 +259,7 @@
             cursor: pointer;
             width: 16px;
             height: 16px;
+            flex-shrink: 0;
         }
 
         .checkbox-group label {
@@ -371,6 +370,7 @@
             font-size: 10px;
             letter-spacing: 1px;
             background-color: rgba(234, 88, 12, 0.05);
+            white-space: nowrap;
         }
 
         .btn-logout {
@@ -383,6 +383,7 @@
             font-family: var(--font-mono);
             display: flex;
             align-items: center;
+            white-space: nowrap;
         }
 
         .btn-logout:hover {
@@ -400,6 +401,7 @@
             border-right: 1px solid var(--border-subtle);
             padding: 24px 0;
             background-color: var(--bg-surface);
+            flex-shrink: 0;
         }
 
         .nav-item {
@@ -436,6 +438,12 @@
             font-weight: 400;
             color: var(--text-main);
         }
+        
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
 
         .doc-table {
             width: 100%;
@@ -444,6 +452,7 @@
             background-color: var(--bg-surface);
             border: 1px solid var(--border-subtle);
             border-radius: 4px;
+            min-width: 700px;
         }
 
         .doc-table th, .doc-table td {
@@ -459,6 +468,7 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
             background-color: var(--bg-base);
+            white-space: nowrap;
         }
 
         .doc-table td {
@@ -480,6 +490,7 @@
             font-weight: 600;
             font-family: var(--font-mono);
             letter-spacing: 0.5px;
+            white-space: nowrap;
         }
 
         .tag.ts { color: var(--accent-orange); border: 1px solid var(--accent-orange); background-color: rgba(234, 88, 12, 0.05); }
@@ -495,6 +506,7 @@
             font-family: var(--font-mono);
             text-transform: uppercase;
             transition: color 0.2s;
+            white-space: nowrap;
         }
 
         .action-btn:hover {
@@ -513,19 +525,97 @@
             font-size: 12px;
             color: var(--text-muted);
         }
+
+        /* --- RESPONSIVIDADE --- */
+        @media (max-width: 768px) {
+            .auth-container {
+                padding: 32px 24px;
+            }
+            .global-theme-toggle {
+                top: 16px;
+                right: 16px;
+                padding: 6px 10px;
+            }
+            
+            .dash-header {
+                flex-direction: column;
+                height: auto;
+                padding: 16px;
+                gap: 16px;
+                align-items: flex-start;
+            }
+            
+            .dash-user-info {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+            
+            .dash-body {
+                flex-direction: column;
+            }
+            
+            .dash-sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border-subtle);
+                padding: 0;
+                display: flex;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            .nav-item {
+                border-left: none;
+                border-bottom: 2px solid transparent;
+                padding: 16px 24px;
+                white-space: nowrap;
+            }
+            
+            .nav-item:hover, .nav-item.active {
+                border-left-color: transparent;
+                border-bottom-color: var(--accent-orange);
+            }
+            
+            .dash-content {
+                padding: 24px 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .auth-container {
+                padding: 24px 16px;
+                border-top-width: 2px;
+            }
+            
+            .header h1 {
+                font-size: 18px;
+            }
+            
+            .theme-text {
+                display: none;
+            }
+            
+            .dash-user-info span:first-child {
+                display: none; 
+            }
+            
+            .doc-table th, .doc-table td {
+                padding: 12px 16px;
+            }
+        }
     </style>
 </head>
 <body>
 
-    <!-- WRAPPER AUTENTICAÇÃO -->
     <div id="auth-wrapper" class="view-wrapper active">
         <button id="theme-toggle-auth" class="theme-toggle global-theme-toggle">
-            <span class="theme-icon">◐</span> Modo Escuro
+            <span class="theme-icon">◐</span> <span class="theme-text">Modo Escuro</span>
         </button>
 
         <div class="auth-container">
             
-            <!-- TELA DE LOGIN -->
             <div id="login-view" class="auth-view active">
                 <div class="header">
                     <h1>Classified Central</h1>
@@ -542,12 +632,10 @@
                         <div class="password-container">
                             <input type="password" id="login_senha" placeholder="••••••••" required>
                             <button type="button" class="toggle-password" onclick="toggleVisibility('login_senha', this)">
-                                <!-- Ícone de Olho Aberto -->
                                 <svg class="eye-icon-open" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                     <circle cx="12" cy="12" r="3"></circle>
                                 </svg>
-                                <!-- Ícone de Olho Fechado (Escondido por padrão) -->
                                 <svg class="eye-icon-closed" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="display: none;">
                                     <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
                                     <line x1="1" y1="1" x2="23" y2="23"></line>
@@ -561,7 +649,6 @@
                 <button class="link-toggle" onclick="switchAuthView('register-view')">Requerer Novo Credenciamento</button>
             </div>
 
-            <!-- TELA DE REGISTRO -->
             <div id="register-view" class="auth-view">
                 <div class="header">
                     <h1>Novo Cadastro</h1>
@@ -646,7 +733,6 @@
         </div>
     </div>
 
-    <!-- WRAPPER DASHBOARD -->
     <div id="dashboard-wrapper" class="view-wrapper">
         <header class="dash-header">
             <div class="dash-logo">CLASSIFIED // DATABASE</div>
@@ -654,7 +740,7 @@
                 <span>OP: ADMIN_GUEST</span>
                 <span class="clearance-badge">LEVEL 5</span>
                 <button id="theme-toggle-dash" class="theme-toggle">
-                    <span class="theme-icon">◐</span> Modo Escuro
+                    <span class="theme-icon">◐</span> <span class="theme-text">Modo Escuro</span>
                 </button>
                 <button class="btn-logout" onclick="logout()">Encerrar Sessão</button>
             </div>
@@ -670,72 +756,72 @@
                 <div class="content-header">
                     <h2 class="content-title">Arquivos Restritos - Setor Alfa</h2>
                 </div>
-                <table class="doc-table">
-                    <thead>
-                        <tr>
-                            <th>ID de Registro</th>
-                            <th>Nomenclatura do Arquivo</th>
-                            <th>Grau de Sigilo (LAI)</th>
-                            <th>Timestamp</th>
-                            <th>Ação Permitida</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td class="mono-text">#0X883A</td>
-                            <td>SourceCode_Project_Nova.zip</td>
-                            <td><span class="tag ts">ULTRASSECRETO</span></td>
-                            <td class="mono-text">2026.08.28 09:14:00</td>
-                            <td><button class="action-btn">Descriptografar</button></td>
-                        </tr>
-                        <tr>
-                            <td class="mono-text">#0X884B</td>
-                            <td>NDA_Plataforma_X_Assinado.pdf</td>
-                            <td><span class="tag s">SECRETO</span></td>
-                            <td class="mono-text">2026.08.27 16:45:12</td>
-                            <td><button class="action-btn">Visualizar</button></td>
-                        </tr>
-                        <tr>
-                            <td class="mono-text">#0X885C</td>
-                            <td>Specs_Engine_Render_v3.docx</td>
-                            <td><span class="tag r">RESERVADO</span></td>
-                            <td class="mono-text">2026.08.25 11:20:05</td>
-                            <td><button class="action-btn disabled">Acesso Bloqueado</button></td>
-                        </tr>
-                        <tr>
-                            <td class="mono-text">#0X886D</td>
-                            <td>Chaves_API_Producao.key</td>
-                            <td><span class="tag ts">ULTRASSECRETO</span></td>
-                            <td class="mono-text">2026.08.24 14:00:00</td>
-                            <td><button class="action-btn">Extrair</button></td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div class="table-responsive">
+                    <table class="doc-table">
+                        <thead>
+                            <tr>
+                                <th>ID de Registro</th>
+                                <th>Nomenclatura do Arquivo</th>
+                                <th>Grau de Sigilo (LAI)</th>
+                                <th>Timestamp</th>
+                                <th>Ação Permitida</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="mono-text">#0X883A</td>
+                                <td>SourceCode_Project_Nova.zip</td>
+                                <td><span class="tag ts">ULTRASSECRETO</span></td>
+                                <td class="mono-text">2026.08.28 09:14:00</td>
+                                <td><button class="action-btn">Descriptografar</button></td>
+                            </tr>
+                            <tr>
+                                <td class="mono-text">#0X884B</td>
+                                <td>NDA_Plataforma_X_Assinado.pdf</td>
+                                <td><span class="tag s">SECRETO</span></td>
+                                <td class="mono-text">2026.08.27 16:45:12</td>
+                                <td><button class="action-btn">Visualizar</button></td>
+                            </tr>
+                            <tr>
+                                <td class="mono-text">#0X885C</td>
+                                <td>Specs_Engine_Render_v3.docx</td>
+                                <td><span class="tag r">RESERVADO</span></td>
+                                <td class="mono-text">2026.08.25 11:20:05</td>
+                                <td><button class="action-btn disabled">Acesso Bloqueado</button></td>
+                            </tr>
+                            <tr>
+                                <td class="mono-text">#0X886D</td>
+                                <td>Chaves_API_Producao.key</td>
+                                <td><span class="tag ts">ULTRASSECRETO</span></td>
+                                <td class="mono-text">2026.08.24 14:00:00</td>
+                                <td><button class="action-btn">Extrair</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </main>
         </div>
     </div>
 
     <script>
-        // --- Toggle de Tema ---
         function toggleTheme() {
             const body = document.body;
             const isDark = body.getAttribute('data-theme') === 'dark';
             
             if (isDark) {
                 body.removeAttribute('data-theme');
-                document.getElementById('theme-toggle-auth').innerHTML = '<span class="theme-icon">◐</span> Modo Escuro';
-                document.getElementById('theme-toggle-dash').innerHTML = '<span class="theme-icon">◐</span> Modo Escuro';
+                document.getElementById('theme-toggle-auth').innerHTML = '<span class="theme-icon">◐</span> <span class="theme-text">Modo Escuro</span>';
+                document.getElementById('theme-toggle-dash').innerHTML = '<span class="theme-icon">◐</span> <span class="theme-text">Modo Escuro</span>';
             } else {
                 body.setAttribute('data-theme', 'dark');
-                document.getElementById('theme-toggle-auth').innerHTML = '<span class="theme-icon">☀</span> Modo Claro';
-                document.getElementById('theme-toggle-dash').innerHTML = '<span class="theme-icon">☀</span> Modo Claro';
+                document.getElementById('theme-toggle-auth').innerHTML = '<span class="theme-icon">☀</span> <span class="theme-text">Modo Claro</span>';
+                document.getElementById('theme-toggle-dash').innerHTML = '<span class="theme-icon">☀</span> <span class="theme-text">Modo Claro</span>';
             }
         }
 
         document.getElementById('theme-toggle-auth').addEventListener('click', toggleTheme);
         document.getElementById('theme-toggle-dash').addEventListener('click', toggleTheme);
 
-        // --- View Management ---
         function setAppView(wrapperId) {
             document.querySelectorAll('.view-wrapper').forEach(wrap => wrap.classList.remove('active'));
             document.getElementById(wrapperId).classList.add('active');
@@ -821,7 +907,6 @@
             }
         }
 
-        // --- Login Handling ---
         const loginForm = document.getElementById('loginForm');
         const loginInputs = loginForm.querySelectorAll('input');
         const btnLogin = document.getElementById('btn-login');
@@ -857,7 +942,6 @@
             const cnpjPuro = cnpjFormatado.replace(/[^\w]/g, '').toUpperCase();
             const senha = document.getElementById('login_senha').value;
             
-            // Aceitando um CNPJ Master Genérico ou Alfanumérico para acesso no demo
             if (senha === 'admin123' && validarCNPJ(cnpjPuro)) {
                 loginForm.reset();
                 setAppView('dashboard-wrapper');
@@ -871,7 +955,6 @@
             switchAuthView('login-view');
         }
 
-        // --- Registration Handling ---
         const registerForm = document.getElementById('registerForm');
         const registerInputs = registerForm.querySelectorAll('input, select');
         const btnSubmitRegister = document.getElementById('btn-submit-register');
