@@ -14,8 +14,8 @@
             --border-focus: #52525b;
             --text-main: #09090b;
             --text-muted: #71717a;
-            --accent-orange: #ea580c; /* Laranja secundário */
-            --error-text: #dc2626; /* Erros continuam vermelhos conforme UX exigida */
+            --accent-orange: #ea580c; 
+            --error-text: #dc2626; 
             --error-bg: rgba(220, 38, 38, 0.08);
             --success: #16a34a;
             --warning: #d97706;
@@ -34,8 +34,8 @@
             --border-focus: #71717a;
             --text-main: #f4f4f5;
             --text-muted: #a1a1aa;
-            --accent-orange: #f97316; /* Laranja secundário */
-            --error-text: #ef4444; /* Erros continuam vermelhos conforme UX exigida */
+            --accent-orange: #f97316; 
+            --error-text: #ef4444; 
             --error-bg: rgba(239, 68, 68, 0.1);
             --success: #22c55e;
             --warning: #fbbf24;
@@ -54,36 +54,37 @@
             color: var(--text-main);
             min-height: 100vh;
             transition: background-color 0.3s ease, color 0.3s ease;
+            position: relative;
         }
 
-        /* --- Theme Toggle Button --- */
         .theme-toggle {
-            position: fixed;
-            top: 24px;
-            right: 24px;
             background-color: var(--bg-surface);
             color: var(--text-main);
             border: 1px solid var(--border-subtle);
-            padding: 10px 16px;
+            padding: 8px 12px;
             border-radius: 4px;
             cursor: pointer;
             font-family: var(--font-mono);
             font-size: 11px;
             text-transform: uppercase;
             letter-spacing: 1px;
-            z-index: 1000;
             display: flex;
             align-items: center;
             gap: 8px;
             transition: all 0.2s;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
         }
 
         .theme-toggle:hover {
             border-color: var(--border-focus);
         }
+        
+        .global-theme-toggle {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            z-index: 1000;
+        }
 
-        /* --- View Controllers --- */
         .view-wrapper {
             display: none;
             min-height: 100vh;
@@ -100,7 +101,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* --- Auth Interface --- */
         #auth-wrapper {
             justify-content: center;
             align-items: center;
@@ -224,12 +224,23 @@
             transform: translateY(-50%);
             cursor: pointer;
             color: var(--text-muted);
-            font-size: 11px;
             background: none;
             border: none;
-            text-transform: uppercase;
-            font-family: var(--font-mono);
             padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .toggle-password svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: color 0.2s;
         }
 
         .toggle-password:hover {
@@ -240,7 +251,7 @@
             display: flex;
             align-items: flex-start;
             gap: 12px;
-            margin-top: 32px;
+            margin-top: 24px;
             margin-bottom: 24px;
         }
 
@@ -284,6 +295,7 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
             font-family: var(--font-mono);
+            margin-top: 16px;
         }
 
         .btn-submit:hover:not(:disabled) {
@@ -312,9 +324,9 @@
 
         .link-toggle:hover {
             color: var(--text-main);
+            text-decoration: underline;
         }
 
-        /* --- Dashboard Interface --- */
         #dashboard-wrapper {
             flex-direction: column;
             background-color: var(--bg-base);
@@ -369,6 +381,8 @@
             cursor: pointer;
             text-transform: uppercase;
             font-family: var(--font-mono);
+            display: flex;
+            align-items: center;
         }
 
         .btn-logout:hover {
@@ -469,7 +483,7 @@
         }
 
         .tag.ts { color: var(--accent-orange); border: 1px solid var(--accent-orange); background-color: rgba(234, 88, 12, 0.05); }
-        .tag.c { color: var(--warning); border: 1px solid var(--warning); background-color: rgba(217, 119, 6, 0.05); }
+        .tag.s { color: var(--warning); border: 1px solid var(--warning); background-color: rgba(217, 119, 6, 0.05); }
         .tag.r { color: var(--success); border: 1px solid var(--success); background-color: rgba(22, 163, 74, 0.05); }
 
         .action-btn {
@@ -503,13 +517,12 @@
 </head>
 <body>
 
-    <!-- BOTÃO DE TEMA -->
-    <button id="theme-toggle" class="theme-toggle">
-        <span class="theme-icon">◐</span> Modo Escuro
-    </button>
-
     <!-- WRAPPER AUTENTICAÇÃO -->
     <div id="auth-wrapper" class="view-wrapper active">
+        <button id="theme-toggle-auth" class="theme-toggle global-theme-toggle">
+            <span class="theme-icon">◐</span> Modo Escuro
+        </button>
+
         <div class="auth-container">
             
             <!-- TELA DE LOGIN -->
@@ -518,19 +531,32 @@
                     <h1>Classified Central</h1>
                     <p>Autenticação Obrigatória</p>
                 </div>
-                <form id="loginForm">
+                <form id="loginForm" novalidate>
                     <div class="form-group">
-                        <label for="login_email">Credencial (E-mail)</label>
-                        <input type="email" id="login_email" placeholder="operador@dominio.com" required>
+                        <label for="login_cnpj">Credencial (CNPJ) *</label>
+                        <input type="text" id="login_cnpj" maxlength="18" placeholder="XX.XXX.XXX/XXXX-XX" required>
+                        <div class="error-message">CNPJ inválido ou incompleto. Não utilize espaços em branco.</div>
                     </div>
                     <div class="form-group">
-                        <label for="login_senha">Chave de Acesso</label>
+                        <label for="login_senha">Chave de Acesso *</label>
                         <div class="password-container">
                             <input type="password" id="login_senha" placeholder="••••••••" required>
-                            <button type="button" class="toggle-password" onclick="toggleVisibility('login_senha', this)">Exibir</button>
+                            <button type="button" class="toggle-password" onclick="toggleVisibility('login_senha', this)">
+                                <!-- Ícone de Olho Aberto -->
+                                <svg class="eye-icon-open" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <!-- Ícone de Olho Fechado (Escondido por padrão) -->
+                                <svg class="eye-icon-closed" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="display: none;">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                </svg>
+                            </button>
                         </div>
+                        <div class="error-message">A chave de acesso é obrigatória.</div>
                     </div>
-                    <button type="submit" class="btn-submit" id="btn-login">Verificar Identidade</button>
+                    <button type="submit" class="btn-submit" id="btn-login" disabled>Verificar Identidade</button>
                 </form>
                 <button class="link-toggle" onclick="switchAuthView('register-view')">Requerer Novo Credenciamento</button>
             </div>
@@ -556,13 +582,13 @@
                     <div class="form-group">
                         <label for="cnpj">Identificação Nacional (CNPJ) *</label>
                         <input type="text" id="cnpj" maxlength="18" placeholder="XX.XXX.XXX/XXXX-XX" required>
-                        <div class="error-message">Registro alfanumérico inválido ou incompleto.</div>
+                        <div class="error-message">Registro alfanumérico inválido ou incompleto. Não utilize espaços.</div>
                     </div>
 
                     <div class="form-group">
-                        <label for="nome">Razão Social / Codinome *</label>
+                        <label for="nome">Nome da empresa *</label>
                         <input type="text" id="nome" maxlength="255" placeholder="Designação legal" required>
-                        <div class="error-message">A designação é obrigatória (máx. 255 caracteres).</div>
+                        <div class="error-message">O nome da empresa é obrigatório (máx. 255 caracteres).</div>
                     </div>
 
                     <div class="form-group">
@@ -575,7 +601,16 @@
                         <label for="senha">Chave de Segurança *</label>
                         <div class="password-container">
                             <input type="password" id="senha" minlength="8" maxlength="64" placeholder="Mínimo de 8 caracteres" required>
-                            <button type="button" class="toggle-password" onclick="toggleVisibility('senha', this)">Exibir</button>
+                            <button type="button" class="toggle-password" onclick="toggleVisibility('senha', this)">
+                                <svg class="eye-icon-open" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <svg class="eye-icon-closed" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="display: none;">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                </svg>
+                            </button>
                         </div>
                         <div class="error-message">A chave deve conter entre 8 e 64 caracteres.</div>
                     </div>
@@ -592,8 +627,16 @@
                         <input type="checkbox" id="termos" required>
                         <label for="termos">Declaro compreensão das diretrizes de sigilo e aceito os <a href="#" class="link-termos" onclick="event.preventDefault(); alert('Exibindo Termos de Uso do Sistema...');">termos de uso</a>. Reconheço que acessos não autorizados resultarão em sanções severas.</label>
                     </div>
-                    <div class="error-message" id="error-termos" style="margin-top: -16px; margin-bottom: 24px;">
-                        Aceitação das diretrizes é mandatória.
+                    <div class="error-message" id="error-termos" style="margin-top: -16px; margin-bottom: 8px;">
+                        Aceitação das diretrizes e termos de uso é mandatória.
+                    </div>
+
+                    <div class="checkbox-group form-group">
+                        <input type="checkbox" id="robot" required>
+                        <label for="robot">Não sou um robô</label>
+                    </div>
+                    <div class="error-message" id="error-robot" style="margin-top: -16px; margin-bottom: 8px;">
+                        Confirmação de segurança obrigatória.
                     </div>
 
                     <button type="submit" class="btn-submit" id="btn-submit-register" disabled>Submeter Protocolo</button>
@@ -610,6 +653,9 @@
             <div class="dash-user-info">
                 <span>OP: ADMIN_GUEST</span>
                 <span class="clearance-badge">LEVEL 5</span>
+                <button id="theme-toggle-dash" class="theme-toggle">
+                    <span class="theme-icon">◐</span> Modo Escuro
+                </button>
                 <button class="btn-logout" onclick="logout()">Encerrar Sessão</button>
             </div>
         </header>
@@ -629,7 +675,7 @@
                         <tr>
                             <th>ID de Registro</th>
                             <th>Nomenclatura do Arquivo</th>
-                            <th>Nível de Sigilo</th>
+                            <th>Grau de Sigilo (LAI)</th>
                             <th>Timestamp</th>
                             <th>Ação Permitida</th>
                         </tr>
@@ -638,28 +684,28 @@
                         <tr>
                             <td class="mono-text">#0X883A</td>
                             <td>SourceCode_Project_Nova.zip</td>
-                            <td><span class="tag ts">TOP SECRET</span></td>
+                            <td><span class="tag ts">ULTRASSECRETO</span></td>
                             <td class="mono-text">2026.08.28 09:14:00</td>
                             <td><button class="action-btn">Descriptografar</button></td>
                         </tr>
                         <tr>
                             <td class="mono-text">#0X884B</td>
                             <td>NDA_Plataforma_X_Assinado.pdf</td>
-                            <td><span class="tag c">CONFIDENCIAL</span></td>
+                            <td><span class="tag s">SECRETO</span></td>
                             <td class="mono-text">2026.08.27 16:45:12</td>
                             <td><button class="action-btn">Visualizar</button></td>
                         </tr>
                         <tr>
                             <td class="mono-text">#0X885C</td>
                             <td>Specs_Engine_Render_v3.docx</td>
-                            <td><span class="tag r">RESTRITO</span></td>
+                            <td><span class="tag r">RESERVADO</span></td>
                             <td class="mono-text">2026.08.25 11:20:05</td>
                             <td><button class="action-btn disabled">Acesso Bloqueado</button></td>
                         </tr>
                         <tr>
                             <td class="mono-text">#0X886D</td>
                             <td>Chaves_API_Producao.key</td>
-                            <td><span class="tag ts">TOP SECRET</span></td>
+                            <td><span class="tag ts">ULTRASSECRETO</span></td>
                             <td class="mono-text">2026.08.24 14:00:00</td>
                             <td><button class="action-btn">Extrair</button></td>
                         </tr>
@@ -671,18 +717,23 @@
 
     <script>
         // --- Toggle de Tema ---
-        const themeToggleBtn = document.getElementById('theme-toggle');
-        
-        themeToggleBtn.addEventListener('click', () => {
+        function toggleTheme() {
             const body = document.body;
-            if (body.getAttribute('data-theme') === 'dark') {
+            const isDark = body.getAttribute('data-theme') === 'dark';
+            
+            if (isDark) {
                 body.removeAttribute('data-theme');
-                themeToggleBtn.innerHTML = '<span class="theme-icon">◐</span> Modo Escuro';
+                document.getElementById('theme-toggle-auth').innerHTML = '<span class="theme-icon">◐</span> Modo Escuro';
+                document.getElementById('theme-toggle-dash').innerHTML = '<span class="theme-icon">◐</span> Modo Escuro';
             } else {
                 body.setAttribute('data-theme', 'dark');
-                themeToggleBtn.innerHTML = '<span class="theme-icon">☀</span> Modo Claro';
+                document.getElementById('theme-toggle-auth').innerHTML = '<span class="theme-icon">☀</span> Modo Claro';
+                document.getElementById('theme-toggle-dash').innerHTML = '<span class="theme-icon">☀</span> Modo Claro';
             }
-        });
+        }
+
+        document.getElementById('theme-toggle-auth').addEventListener('click', toggleTheme);
+        document.getElementById('theme-toggle-dash').addEventListener('click', toggleTheme);
 
         // --- View Management ---
         function setAppView(wrapperId) {
@@ -702,18 +753,112 @@
         function clearAllErrors() {
             document.querySelectorAll('.input-error').forEach(input => input.classList.remove('input-error'));
             document.getElementById('error-termos').style.display = 'none';
+            document.getElementById('error-robot').style.display = 'none';
             document.getElementById('btn-submit-register').disabled = true;
+            document.getElementById('btn-login').disabled = true;
+        }
+
+        function toggleVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const openIcon = btn.querySelector('.eye-icon-open');
+            const closedIcon = btn.querySelector('.eye-icon-closed');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                openIcon.style.display = 'none';
+                closedIcon.style.display = 'block';
+            } else {
+                input.type = 'password';
+                openIcon.style.display = 'block';
+                closedIcon.style.display = 'none';
+            }
+        }
+
+        function formatarCNPJ(inputElement) {
+            let value = inputElement.value.replace(/\s/g, '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+            if (value.length > 14) value = value.slice(0, 14);
+            value = value.replace(/^([\w]{2})([\w])/, '$1.$2');
+            value = value.replace(/^([\w]{2})\.([\w]{3})([\w])/, '$1.$2.$3');
+            value = value.replace(/\.([\w]{3})([\w])/, '.$1/$2');
+            value = value.replace(/([\w]{4})([\w])/, '$1-$2');
+            inputElement.value = value;
+        }
+
+        function validarCNPJ(cnpj) {
+            cnpj = cnpj.replace(/[^\w]/g, '').toUpperCase();
+            if (cnpj.length !== 14) return false;
+            if (/^(\w)\1{13}$/.test(cnpj)) return false;
+            const calcDigit = (str, weights) => {
+                let sum = 0;
+                for (let i = 0; i < str.length; i++) {
+                    let val = str.charCodeAt(i) - 48;
+                    sum += val * weights[i];
+                }
+                let mod = sum % 11;
+                return mod < 2 ? 0 : 11 - mod;
+            };
+            const weights1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+            const weights2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+            const base = cnpj.substring(0, 12);
+            const d1 = calcDigit(base, weights1);
+            const d2 = calcDigit(base + d1.toString(), weights2);
+            return cnpj.endsWith(`${d1}${d2}`);
+        }
+
+        function validarCampoVisual(input) {
+            let isValid = input.checkValidity();
+            if (input.id === 'cnpj' || input.id === 'login_cnpj') isValid = validarCNPJ(input.value);
+            if (input.id === 'confirmar_senha') isValid = (input.value === document.getElementById('senha').value && input.value !== "");
+
+            if (!isValid) {
+                input.classList.add('input-error');
+                if (input.id === 'termos') document.getElementById('error-termos').style.display = 'block';
+                if (input.id === 'robot') document.getElementById('error-robot').style.display = 'block';
+            } else {
+                input.classList.remove('input-error');
+                if (input.id === 'termos') document.getElementById('error-termos').style.display = 'none';
+                if (input.id === 'robot') document.getElementById('error-robot').style.display = 'none';
+            }
         }
 
         // --- Login Handling ---
         const loginForm = document.getElementById('loginForm');
+        const loginInputs = loginForm.querySelectorAll('input');
+        const btnLogin = document.getElementById('btn-login');
+        const loginCnpjInput = document.getElementById('login_cnpj');
+
+        loginCnpjInput.addEventListener('input', function(e) {
+            formatarCNPJ(e.target);
+            validarCampoVisual(loginCnpjInput);
+            checkLoginValidations();
+        });
+
+        function checkLoginValidations() {
+            let isFormValid = loginForm.checkValidity() && validarCNPJ(loginCnpjInput.value);
+            btnLogin.disabled = !isFormValid;
+        }
+
+        loginInputs.forEach(input => {
+            if (input.id !== 'login_cnpj') {
+                input.addEventListener('input', () => {
+                    if (input.classList.contains('input-error')) validarCampoVisual(input);
+                    checkLoginValidations();
+                });
+            }
+            input.addEventListener('blur', () => {
+                validarCampoVisual(input);
+                checkLoginValidations();
+            });
+        });
+
         loginForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            const email = document.getElementById('login_email').value;
+            const cnpjFormatado = loginCnpjInput.value;
+            const cnpjPuro = cnpjFormatado.replace(/[^\w]/g, '').toUpperCase();
             const senha = document.getElementById('login_senha').value;
             
-            // Credenciais Master do Sistema
-            if (email === 'master@classified.com' && senha === 'admin123') {
+            // Aceitando um CNPJ Master Genérico ou Alfanumérico para acesso no demo
+            if (senha === 'admin123' && validarCNPJ(cnpjPuro)) {
                 loginForm.reset();
                 setAppView('dashboard-wrapper');
             } else {
@@ -731,101 +876,39 @@
         const registerInputs = registerForm.querySelectorAll('input, select');
         const btnSubmitRegister = document.getElementById('btn-submit-register');
         const cnpjInput = document.getElementById('cnpj');
-        
-        function toggleVisibility(inputId, btn) {
-            const input = document.getElementById(inputId);
-            if (input.type === 'password') {
-                input.type = 'text';
-                btn.textContent = 'Ocultar';
-            } else {
-                input.type = 'password';
-                btn.textContent = 'Exibir';
-            }
-        }
 
-        // Máscara Alfanumérica CNPJ
         cnpjInput.addEventListener('input', function(e) {
-            let value = e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-            if (value.length > 14) value = value.slice(0, 14);
-            value = value.replace(/^([\w]{2})([\w])/, '$1.$2');
-            value = value.replace(/^([\w]{2})\.([\w]{3})([\w])/, '$1.$2.$3');
-            value = value.replace(/\.([\w]{3})([\w])/, '.$1/$2');
-            value = value.replace(/([\w]{4})([\w])/, '$1-$2');
-            e.target.value = value;
+            formatarCNPJ(e.target);
             validarCampoVisual(cnpjInput);
-            checkAllValidations();
+            checkRegisterValidations();
         });
 
-        function validarCNPJ(cnpj) {
-            cnpj = cnpj.replace(/[^\w]/g, '').toUpperCase();
-            if (cnpj.length !== 14) return false;
-            if (/^(\w)\1{13}$/.test(cnpj)) return false;
-
-            const calcDigit = (str, weights) => {
-                let sum = 0;
-                for (let i = 0; i < str.length; i++) {
-                    let val = str.charCodeAt(i) - 48;
-                    sum += val * weights[i];
-                }
-                let mod = sum % 11;
-                return mod < 2 ? 0 : 11 - mod;
-            };
-
-            const weights1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-            const weights2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-
-            const base = cnpj.substring(0, 12);
-            const d1 = calcDigit(base, weights1);
-            const d2 = calcDigit(base + d1.toString(), weights2);
-
-            return cnpj.endsWith(`${d1}${d2}`);
-        }
-
-        // Validação Visual Persistente
-        function validarCampoVisual(input) {
-            let isValid = input.checkValidity();
-            
-            if (input.id === 'cnpj') isValid = validarCNPJ(input.value);
-            if (input.id === 'confirmar_senha') isValid = (input.value === document.getElementById('senha').value && input.value !== "");
-
-            if (!isValid) {
-                input.classList.add('input-error');
-                if (input.id === 'termos') {
-                    document.getElementById('error-termos').style.display = 'block';
-                }
-            } else {
-                input.classList.remove('input-error');
-                if (input.id === 'termos') {
-                    document.getElementById('error-termos').style.display = 'none';
-                }
-            }
-        }
-
-        function checkAllValidations() {
+        function checkRegisterValidations() {
             let isFormValid = registerForm.checkValidity() && 
                               validarCNPJ(cnpjInput.value) && 
-                              (document.getElementById('senha').value === document.getElementById('confirmar_senha').value);
+                              (document.getElementById('senha').value === document.getElementById('confirmar_senha').value) &&
+                              document.getElementById('termos').checked &&
+                              document.getElementById('robot').checked;
             
             btnSubmitRegister.disabled = !isFormValid;
         }
 
-        // Disparadores da validação visual
         registerInputs.forEach(input => {
             if (input.id !== 'cnpj') {
                 input.addEventListener('input', () => {
                     if(input.classList.contains('input-error') || input.id === 'confirmar_senha') {
                         validarCampoVisual(input);
                     }
-                    checkAllValidations();
+                    checkRegisterValidations();
                 });
             }
             input.addEventListener('blur', () => {
                 validarCampoVisual(input);
-                checkAllValidations();
+                checkRegisterValidations();
             });
             input.addEventListener('change', () => {
                 validarCampoVisual(input);
-                checkAllValidations();
+                checkRegisterValidations();
             });
         });
 
